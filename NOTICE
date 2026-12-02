@@ -1,0 +1,107 @@
+DDM BPM Platform
+Copyright 2026 EPAM Systems.
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE.txt file for the full license text.
+
+================================================================================
+Derivative work notice
+================================================================================
+
+This product is a derivative work of Camunda Platform 7 (Camunda 7 Community
+Edition), version 7.24.0, which is licensed under the Apache License,
+Version 2.0:
+
+    https://github.com/camunda/camunda-bpm-platform
+    Camunda
+    Copyright 2013-2025 Camunda Services GmbH
+
+Source files originating from Camunda Platform 7 retain their original Camunda
+copyright and license headers. Files in this repository have been changed
+relative to the upstream Camunda Platform 7.24.0 sources; see MODIFICATIONS.md
+for details.
+
+This product is not produced, endorsed, sponsored, or supported by Camunda
+Services GmbH. "Camunda" is a trademark of Camunda Services GmbH; it is used
+here only to identify the upstream origin of this software, as permitted by
+section 6 of the Apache License, Version 2.0, which grants no trademark rights.
+
+================================================================================
+Attribution notices inherited from the upstream Camunda Platform 7 NOTICE file
+================================================================================
+
+This product includes software developed by The Apache Software
+Foundation (http://www.apache.org/).
+
+This product includes software developed by Odysseus Software GmbH
+(http://www.odysseus.de/).
+
+This product includes software developed by Quartz
+(http://www.quartz-scheduler.org/)
+
+The upstream NOTICE file also carried the following pointer:
+
+    Third Party Libraries contained within this distribution
+    can be reviewed in the License Book (LicenseBook.txt)
+
+The upstream LicenseBook.txt is not redistributed with this product, because
+this product imports only a subset of the upstream modules and therefore has a
+different third-party dependency set. The third-party libraries applicable to
+this product are listed in the two sections below.
+
+================================================================================
+Third-party source code included in this repository
+================================================================================
+
+The following third-party source files are included directly in this
+repository and retain their original copyright and license headers:
+
+* Apache Commons Codec (Apache License, Version 2.0)
+  Copyright The Apache Software Foundation
+  engine/src/main/java/org/camunda/bpm/engine/impl/digest/_apacheCommonsCodec/
+
+* Spring/Activiti-derived Spring integration sources (Apache License,
+  Version 2.0)
+  Copyright 2010-2011 the original author or authors
+  engine-spring/src/main/java/org/camunda/bpm/engine/spring/annotations/
+  engine-spring/src/main/java/org/camunda/bpm/engine/spring/components/
+
+================================================================================
+Third-party code bundled into built artifacts
+================================================================================
+
+The ddm-bpm-engine artifact is built with the Maven Shade Plugin and embeds the
+following third-party libraries. All of them are licensed under the Apache
+License, Version 2.0; the full license text is in the LICENSE.txt file.
+
+Relocated under the "camundajar.impl" package prefix:
+
+* Gson
+  Copyright Google Inc.
+  https://github.com/google/gson
+
+* cron-utils
+  Copyright jmrozanec and cron-utils contributors
+  https://github.com/jmrozanec/cron-utils
+
+Embedded under their original package names, as transitive dependencies of the
+two libraries above:
+
+* Apache Commons Logging
+  Copyright 2001-2026 The Apache Software Foundation
+  https://commons.apache.org/proper/commons-logging/
+
+  This product includes software developed at
+  The Apache Software Foundation (https://www.apache.org/).
+
+* Error Prone annotations
+  Copyright 2014-2017 The Error Prone Authors
+  https://github.com/google/error-prone
+
+* JSpecify annotations
+  Copyright 2018-2022 The JSpecify Authors
+  https://jspecify.dev/
+
+Other third-party libraries are consumed as declared Maven dependencies and
+are not redistributed as part of this repository. Their respective licenses
+apply and can be reviewed through the project's dependency metadata.

@@ -1,0 +1,409 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.1.2</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.epam.digital.data.platform</groupId>
+  <artifactId>ddm-bpm-root</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>DDM BPM Platform - Root Pom</name>
+
+  <description>
+    This pom defines the modules that make up the build.
+  </description>
+
+  <properties>
+    <argLine/>
+    <maven.compiler.release>21</maven.compiler.release>
+
+    <!-- Excludes test sources of every module (any nesting depth) from Sonar analysis. -->
+    <sonar.exclusions>**/src/test/java/**</sonar.exclusions>
+    <!-- FindBugs/FindSecBugs analyzes test bytecode by default regardless of source exclusions, so it must be disabled explicitly. -->
+    <sonar.findbugs.analyzeTests>false</sonar.findbugs.analyzeTests>
+    <!-- These two independent, decoupled modules each implement an identical OWASP-recommended
+             XXE-protection pattern (disableXxeProcessing for TransformerFactory/DocumentBuilderFactory),
+             required separately in both because the modules have no dependency on one another and must
+             not be coupled just to deduplicate a security fix.
+             JakartaTransactionProcessEngineConfiguration/JtaProcessEngineConfiguration are two intentionally
+             parallel classes supporting different transaction APIs (jakarta.transaction vs javax.transaction)
+             and carry an identical FalsePositive justification comment for the same LDAP_INJECTION finding.
+             All excluded from Sonar CPD duplication detection. -->
+    <sonar.cpd.exclusions>
+      spin/dataformat-xml-dom/src/main/java/org/camunda/spin/impl/xml/dom/format/DomXmlDataFormat.java,
+      external-task-client/client/src/main/java/org/camunda/bpm/client/variable/impl/format/xml/DomXmlDataFormat.java,
+      engine/src/main/java/org/camunda/bpm/engine/impl/cfg/JakartaTransactionProcessEngineConfiguration.java,
+      engine/src/main/java/org/camunda/bpm/engine/impl/cfg/JtaProcessEngineConfiguration.java
+    </sonar.cpd.exclusions>
+
+    <!-- DB properties -->
+    <database.url>jdbc:h2:mem:camunda;DB_CLOSE_DELAY=1000;LOCK_TIMEOUT=10000</database.url>
+    <database.driver>org.h2.Driver</database.driver>
+    <database.username>sa</database.username>
+    <database.password/>
+    <hibernate.dialect>org.hibernate.dialect.H2Dialect</hibernate.dialect>
+
+    <!-- Dependencies versions -->
+    <camunda.version>7.24.0</camunda.version>
+    <jakarta-ee-spec.version>11.0.0</jakarta-ee-spec.version>
+    <jboss-vfs.version>3.1.0.Final</jboss-vfs.version>
+    <commons-email.version>1.5</commons-email.version>
+    <cron-utils.version>9.2.1</cron-utils.version>
+    <commons-fileupload2-jakarta-servlet6.version>2.0.0-M5</commons-fileupload2-jakarta-servlet6.version>
+    <commons-io.version>2.22.0</commons-io.version>
+    <json-path.version>3.0.0</json-path.version>
+    <jboss-javaee.version>1.0.4.Final</jboss-javaee.version>
+
+    <!-- Test Dependencies version -->
+    <greenmail.version>1.6.15</greenmail.version>
+    <wiremock.version>3.13.2</wiremock.version>
+    <guava.version>33.6.0-jre</guava.version>
+    <jython.version>2.7.4</jython.version>
+    <jruby-complete.version>9.1.17.0</jruby-complete.version>
+    <graal.js.version>21.3.12</graal.js.version>
+    <simple-jndi.version>0.25.0</simple-jndi.version>
+    <commons-collections.version>3.2.2</commons-collections.version>
+    <rest-assured.version>6.0.1</rest-assured.version>
+    <shrinkwrap-resolvers.version>3.3.7</shrinkwrap-resolvers.version>
+    <powermock.version>2.0.9</powermock.version>
+    <json-junit-fluent.version>1.1.6</json-junit-fluent.version>
+    <scala.version>2.13.18</scala.version>
+    <plexus.utils.version>3.6.1</plexus.utils.version>
+
+    <!-- Plugin versions -->
+    <maven-bundle-plugin.version>6.1.0</maven-bundle-plugin.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Bom import dependencies -->
+      <dependency>
+        <groupId>jakarta.platform</groupId>
+        <artifactId>jakarta.jakartaee-bom</artifactId>
+        <version>${jakarta-ee-spec.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey</groupId>
+        <artifactId>jersey-bom</artifactId>
+        <version>${jersey.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.camunda.bpm</groupId>
+        <artifactId>camunda-bom</artifactId>
+        <version>${camunda.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.camunda.commons</groupId>
+        <artifactId>camunda-commons-bom</artifactId>
+        <version>${camunda.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <!-- DDM BPM Engine modules -->
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-engine</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-engine-plugin-spin</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-spring-boot-starter-rest</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-spin-dataformat-json-jackson</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-spin-dataformat-xml-dom</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-engine-spring</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-external-task-client</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-external-task-client-spring</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-spring-boot-starter</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-engine-rest-core</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-it-server</artifactId>
+        <version>${project.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-bpm-engine</artifactId>
+        <version>${project.version}</version>
+        <classifier>tests</classifier>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>${project.groupId}</groupId>
+        <artifactId>ddm-bpm-engine-rest-core</artifactId>
+        <version>${project.version}</version>
+        <scope>test</scope>
+        <classifier>tests</classifier>
+      </dependency>
+      <dependency>
+        <artifactId>ddm-bpm-spring-boot-starter-test</artifactId>
+        <groupId>${project.groupId}</groupId>
+        <version>${project.version}</version>
+        <scope>test</scope>
+      </dependency>
+
+      <!-- Other Dependencies -->
+      <dependency>
+        <groupId>org.scala-lang</groupId>
+        <artifactId>scala-library</artifactId>
+        <version>${scala.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.codehaus.plexus</groupId>
+        <artifactId>plexus-utils</artifactId>
+        <version>${plexus.utils.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tomcat</groupId>
+        <artifactId>tomcat-catalina</artifactId>
+        <version>${tomcat.version}</version>
+        <scope>provided</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.jboss</groupId>
+        <artifactId>jboss-vfs</artifactId>
+        <version>${jboss-vfs.version}</version>
+        <scope>provided</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-email</artifactId>
+        <version>${commons-email.version}</version>
+        <scope>provided</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.cronutils</groupId>
+        <artifactId>cron-utils</artifactId>
+        <version>${cron-utils.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-fileupload2-jakarta-servlet6</artifactId>
+        <version>${commons-fileupload2-jakarta-servlet6.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>commons-io</groupId>
+        <artifactId>commons-io</artifactId>
+        <version>${commons-io.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.jayway.jsonpath</groupId>
+        <artifactId>json-path</artifactId>
+        <version>${json-path.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jboss.spec</groupId>
+        <artifactId>jboss-javaee-8.0</artifactId>
+        <version>${jboss-javaee.version}</version>
+        <type>pom</type>
+        <scope>provided</scope>
+      </dependency>
+
+      <!-- Test Dependencies -->
+      <dependency>
+        <groupId>com.icegreen</groupId>
+        <artifactId>greenmail</artifactId>
+        <version>${greenmail.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>com.sun.mail</groupId>
+            <artifactId>jakarta.mail</artifactId>
+          </exclusion>
+        </exclusions>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.wiremock</groupId>
+        <artifactId>wiremock</artifactId>
+        <version>${wiremock.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>${guava.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.python</groupId>
+        <artifactId>jython</artifactId>
+        <version>${jython.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.jruby</groupId>
+        <artifactId>jruby-complete</artifactId>
+        <version>${jruby-complete.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.graalvm.js</groupId>
+        <artifactId>js</artifactId>
+        <version>${graal.js.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.graalvm.js</groupId>
+        <artifactId>js-scriptengine</artifactId>
+        <version>${graal.js.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.github.h-thurow</groupId>
+        <artifactId>simple-jndi</artifactId>
+        <version>${simple-jndi.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>commons-collections</groupId>
+        <artifactId>commons-collections</artifactId>
+        <version>${commons-collections.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.rest-assured</groupId>
+        <artifactId>rest-assured</artifactId>
+        <version>${rest-assured.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.jboss.shrinkwrap.resolver</groupId>
+        <artifactId>shrinkwrap-resolver-depchain</artifactId>
+        <version>${shrinkwrap-resolvers.version}</version>
+        <scope>test</scope>
+        <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.camunda.bpm.qa</groupId>
+        <artifactId>engine-variable-test</artifactId>
+        <version>${camunda.version}</version>
+        <classifier>classes</classifier>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.camunda.bpm.qa</groupId>
+        <artifactId>engine-variable-test</artifactId>
+        <scope>test</scope>
+        <type>war</type>
+        <version>${camunda.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.powermock</groupId>
+        <artifactId>powermock-module-junit4</artifactId>
+        <version>${powermock.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.powermock</groupId>
+        <artifactId>powermock-api-mockito2</artifactId>
+        <version>${powermock.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.javacrumbs.json-unit</groupId>
+        <artifactId>json-unit-fluent</artifactId>
+        <version>${json-junit-fluent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.jetty.ee10</groupId>
+        <artifactId>jetty-ee10-webapp</artifactId>
+        <version>${jetty.version}</version>
+        <scope>test</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.jboss.shrinkwrap.resolver</groupId>
+          <artifactId>shrinkwrap-resolver-maven-plugin</artifactId>
+          <version>${shrinkwrap-resolvers.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.felix</groupId>
+          <artifactId>maven-bundle-plugin</artifactId>
+          <version>${maven-bundle-plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>license-maven-plugin</artifactId>
+        <version>1.14</version>
+        <configuration>
+          <acceptPomPackaging>true</acceptPomPackaging>
+          <excludedScopes>test</excludedScopes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <modules>
+    <module>engine</module>
+    <module>engine-spring</module>
+    <module>engine-rest</module>
+    <module>spin-plugin</module>
+    <module>spin</module>
+    <module>spring-boot-starter</module>
+    <module>external-task-client/client</module>
+    <module>external-task-client/it-server</module>
+    <module>webapp</module>
+  </modules>
+
+  <licenses>
+    <license>
+      <name>The Apache Software License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+
+</project>

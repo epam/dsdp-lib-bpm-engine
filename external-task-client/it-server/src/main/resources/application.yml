@@ -1,0 +1,27 @@
+logging:
+  level:
+    org.camunda: debug
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:camunda1;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+camunda:
+  bpm:
+    process-engine-name: default
+    history-level: activity
+    authorization:
+      enabled: true
+    job-execution:
+      deployment-aware: true
+    database:
+      schema-update: true
+    generic-properties:
+      properties:
+        enforce-history-time-to-live: false
