@@ -89,6 +89,7 @@
     <dependency>
       <groupId>org.graalvm.js</groupId>
       <artifactId>js</artifactId>
+      <type>pom</type>
       <scope>test</scope>
     </dependency>
 
@@ -159,7 +160,7 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <redirectTestOutputToFile>true</redirectTestOutputToFile>
-          <argLine>@{argLine} -Dpython.import.site=false</argLine>
+          <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Dpython.import.site=false</argLine>
         </configuration>
       </plugin>
     </plugins>

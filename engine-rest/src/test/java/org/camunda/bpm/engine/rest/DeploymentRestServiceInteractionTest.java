@@ -1443,7 +1443,7 @@ public class DeploymentRestServiceInteractionTest extends AbstractRestServiceTes
     assertEquals(EXAMPLE_PROBLEM_LINE, error.get("line"));
     assertEquals(message, error.get("message"));
     assertEquals(EXAMPLE_PROBLEM_ELEMENT_ID, error.get("mainElementId"));
-    assertEquals(EXAMPLE_ELEMENT_IDS, error.get("еlementIds"));
+    assertEquals(EXAMPLE_ELEMENT_IDS, error.get("elementIds"));
 
     List<HashMap<String, Object>> warnings = problems.get("warnings");
     HashMap<String, Object> warning = warnings.get(0);
@@ -1451,7 +1451,7 @@ public class DeploymentRestServiceInteractionTest extends AbstractRestServiceTes
     assertEquals(EXAMPLE_PROBLEM_LINE_2, warning.get("line"));
     assertEquals(EXAMPLE_EXCEPTION_MESSAGE, warning.get("message"));
     assertEquals(EXAMPLE_PROBLEM_ELEMENT_ID_2, warning.get("mainElementId"));
-    assertEquals(EXAMPLE_ELEMENT_IDS, warning.get("еlementIds"));
+    assertEquals(EXAMPLE_ELEMENT_IDS, warning.get("elementIds"));
   }
 
   @Test

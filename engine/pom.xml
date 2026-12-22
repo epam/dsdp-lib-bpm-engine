@@ -270,6 +270,7 @@
     <dependency>
       <groupId>org.graalvm.js</groupId>
       <artifactId>js</artifactId>
+      <type>pom</type>
       <scope>test</scope>
     </dependency>
 
@@ -325,7 +326,7 @@
           <failIfNoTests>false</failIfNoTests>
           <trimStackTrace>false</trimStackTrace>
           <redirectTestOutputToFile>true</redirectTestOutputToFile>
-          <argLine>@{argLine} -Dpython.import.site=false</argLine>
+          <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Dpython.import.site=false</argLine>
           <includes>
             <include>%regex[.*(${test.includes}).*Test.*.class]</include>
           </includes>
@@ -617,7 +618,7 @@
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
             <configuration>
-              <argLine>-Xmx968m</argLine>
+              <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xmx968m</argLine>
             </configuration>
           </plugin>
         </plugins>

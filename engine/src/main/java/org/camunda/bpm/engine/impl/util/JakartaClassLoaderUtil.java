@@ -14,24 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+/*
+ * Modified by EPAM Systems, 2026
+ */
+
 package org.camunda.bpm.engine.impl.util;
 
 import jakarta.servlet.ServletContextEvent;
-import java.security.AccessController;
-import java.security.PrivilegedAction;
 
 public class JakartaClassLoaderUtil extends ClassLoaderUtil {
 
   public static ClassLoader getServletContextClassloader(final ServletContextEvent sce) {
-    if(System.getSecurityManager() != null) {
-      return AccessController.doPrivileged(new PrivilegedAction<ClassLoader>() {
-        @Override
-        public ClassLoader run() {
-          return sce.getServletContext().getClassLoader();
-        }
-      });
-    } else {
-      return sce.getServletContext().getClassLoader();
-    }
+    return ClassLoaderUtil.getServletContextClassloader(sce);
   }
 }

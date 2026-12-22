@@ -144,7 +144,7 @@ public class MultipartPayloadProvider implements MessageBodyReader<MultipartForm
       if (contentType == null) {
         return false;
       }
-      // Перевіряємо в нижньому регістрі на випадок "Multipart/Related"
+
       return contentType.toLowerCase().startsWith("multipart/related");
     }
 

@@ -57,29 +57,14 @@ public class JavaObjectSerializer extends AbstractObjectValueSerializer {
   }
 
   /** Accepted
-   * This is a real, known Java object deserialization risk (CWE-502), not a tool false positive:
-   * ClassloaderAwareObjectInputStream.resolveClass() only resolves the class via the correct classloader
-   * and does not apply an allow-list, so readObject() below can execute a deserialization gadget chain if
-   * an attacker is able to submit a process variable in the Java serialization format via the REST API.
-   *
-   * This exact scenario is officially documented and acknowledged by Camunda itself:
-   * "Using Camunda's API, it is possible to submit a Java object value as a variable value in serialized
-   * form. Inside Camunda, the object is deserialized which allows attackers to exploit a security
-   * vulnerability ... which allows injecting malicious code in a serialized object which is executed upon
-   * deserialization. How to determine if the installation is affected: The engine configuration property
-   * javaSerializationFormatEnabled is set to true (default false); An attacker is able to access the REST
-   * API or web applications and has permissions to submit process variables. Solution: Set
-   * javaSerializationFormatEnabled to false (which is the default)."
-   * Source: <a href="https://docs.camunda.org/security/notices">...</a>
-   *
-   * The actual mitigation is NOT in this method: it is the engine configuration flag
-   * javaSerializationFormatEnabled, which defaults to false and must remain false in production. This
-   * class (JavaObjectSerializer) is part of the engine's public serializer SPI and is registered
-   * unconditionally; it cannot be removed without breaking the SerializationDataFormats.JAVA public API
-   * and backward compatibility for consumers who intentionally rely on this format with the flag enabled
-   * under controlled, trusted conditions.
-   * Action item: verify in all deployment configurations (application.yml / Spring beans) that
-   * javaSerializationFormatEnabled is not overridden to true.
+   * Known Java deserialization risk (CWE-502): ClassloaderAwareObjectInputStream.resolveClass() does
+   * not apply a class allow-list, so readObject() can execute gadget chains if untrusted serialized
+   * variables are submitted via the REST API (documented by Camunda at
+   * <a href="https://docs.camunda.org/security/notices">security notices</a>).
+   * Mitigation is enforced via the engine configuration flag javaSerializationFormatEnabled (default false, must remain false in production), not in this
+   * method. JavaObjectSerializer is part of the engine's public SerializationDataFormats.JAVA SPI and
+   * cannot be removed without breaking backward compatibility for controlled opt-in consumers.
+   * Action item: verify deployment configs never override javaSerializationFormatEnabled to true.
    */
   @SuppressWarnings("findsecbugs:OBJECT_DESERIALIZATION")
   protected Object deserializeFromByteArray(byte[] bytes, String objectTypeName) throws Exception {

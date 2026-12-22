@@ -33,6 +33,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.camunda.bpm.engine.ActivityTypes;
 import org.camunda.bpm.engine.ParseException;
@@ -1268,15 +1269,25 @@ public class BpmnParseTest {
   }
 
   @Test
-  public void testFeatureSecureProcessingAcceptsDefinitionWhenAttributeLimitOverridden() {
+  public void testFeatureSecureProcessingAcceptsDefinitionWhenAttributeLimitOverridden() throws Exception {
     // given
-    System.setProperty("jdk.xml.elementAttributeLimit", "0");
-
     String resource = TestHelper.getBpmnProcessDefinitionResource(getClass(), "testParseProcessDefinitionFSP");
     DeploymentBuilder deploymentBuilder = repositoryService.createDeployment().name(resource).addClasspathResource(resource);
 
     // when
-    testRule.deploy(deploymentBuilder);
+    // JDK 25 keeps the overridden limit for the thread's XML parser after the property is cleared,
+    // so the deployment runs on a separate thread to keep the override from leaking into other tests
+    System.setProperty("jdk.xml.elementAttributeLimit", "0");
+    try {
+      Thread deployer = new Thread(() -> testRule.deploy(deploymentBuilder));
+      AtomicReference<Throwable> failure = new AtomicReference<>();
+      deployer.setUncaughtExceptionHandler((t, e) -> failure.set(e));
+      deployer.start();
+      deployer.join();
+      assertNull(failure.get());
+    } finally {
+      System.clearProperty("jdk.xml.elementAttributeLimit");
+    }
 
     // then
     assertEquals(1, repositoryService.createProcessDefinitionQuery().count());

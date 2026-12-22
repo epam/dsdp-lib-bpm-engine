@@ -14,6 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+/*
+ * Modified by EPAM Systems, 2026
+ */
+
 package org.camunda.bpm.engine.impl.scripting.engine;
 
 import java.io.IOException;
@@ -143,13 +148,8 @@ public class JuelScriptEngine extends AbstractScriptEngine {
 
     scriptCtx.setAttribute("context", scriptCtx, ScriptContext.ENGINE_SCOPE);
 
-    // Built-in function are added to ScriptCtx
     scriptCtx.setAttribute("out:print", getPrintMethod(), ScriptContext.ENGINE_SCOPE);
-
-    SecurityManager securityManager = System.getSecurityManager();
-    if (securityManager == null) {
-      scriptCtx.setAttribute("lang:import", getImportMethod(), ScriptContext.ENGINE_SCOPE);
-    }
+    scriptCtx.setAttribute("lang:import", getImportMethod(), ScriptContext.ENGINE_SCOPE);
 
     ELContext elContext = new ELContext() {
 

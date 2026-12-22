@@ -259,7 +259,7 @@ public class ConditionalStartEventTest {
     String processDefId3 = deployModel(MODEL_WITHOUT_CONDITION); // with the same process definition key
 
     String processDefId4 = deployProcess(TRUE_CONDITION_START_XML);
-    String processDefIа5 = deployProcess(TRUE_CONDITION_START_XML);
+    String processDefIa5 = deployProcess(TRUE_CONDITION_START_XML);
     String processDefId6 = deployProcess(TRUE_CONDITION_START_XML);
 
     // two versions of a process without conditional start event
@@ -281,7 +281,7 @@ public class ConditionalStartEventTest {
     for (EventSubscription eventSubscription : list) {
       EventSubscriptionEntity eventSubscriptionEntity = (EventSubscriptionEntity) eventSubscription;
       if (!eventSubscriptionEntity.getConfiguration().equals(processDefId1)
-       && !eventSubscriptionEntity.getConfiguration().equals(processDefIа5)) {
+       && !eventSubscriptionEntity.getConfiguration().equals(processDefIa5)) {
         fail("This process definition '" + eventSubscriptionEntity.getConfiguration() + "' and the respective event subscription should not exist.");
       }
     }
